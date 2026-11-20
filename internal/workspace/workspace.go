@@ -1,5 +1,5 @@
 // Package workspace는 설계 읽기, 설계 검사, 생성, 디스크의 생성 파일 대조를 묶는다.
-// check·gen 명령과 serve가 같은 진단 목록을 쓰도록 한 곳에 둔다.
+// 명령, serve, mcp, 초안이 같은 진단 목록을 쓰도록 한 곳에 둔다.
 package workspace
 
 import (
@@ -61,15 +61,29 @@ func RunSources(files map[string][]byte, designDir, root string) Result {
 	return run(m, diags, designDir, root)
 }
 
-func run(m *model.Model, diags model.Diagnostics, designDir, root string) Result {
-	if diags.HasErrors() {
-		diags.Sort()
-		return Result{Model: m, Diagnostics: diags, Fatal: true}
+func Load(designDir string) (*model.Model, model.Diagnostics) {
+	m, diags := model.Load(designDir)
+	return m, checkDesign(m, diags)
+}
+
+func LoadSources(files map[string][]byte) (*model.Model, model.Diagnostics) {
+	m, diags := model.LoadSources(files)
+	return m, checkDesign(m, diags)
+}
+
+func checkDesign(m *model.Model, diags model.Diagnostics) model.Diagnostics {
+	if !diags.HasErrors() {
+		diags = append(diags, check.Run(m)...)
 	}
-	diags = append(diags, check.Run(m)...)
+	diags.Sort()
+	return diags
+}
+
+func run(m *model.Model, loaded model.Diagnostics, designDir, root string) Result {
+	unreadable := loaded.HasErrors()
+	diags := checkDesign(m, loaded)
 	if diags.HasErrors() {
-		diags.Sort()
-		return Result{Model: m, Diagnostics: diags}
+		return Result{Model: m, Diagnostics: diags, Fatal: unreadable}
 	}
 	files, err := golang.Generate(m)
 	if err != nil {

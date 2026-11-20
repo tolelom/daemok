@@ -1,6 +1,7 @@
 package lift
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -747,5 +748,14 @@ func TestPlatformVariantFuncErrorOrder(t *testing.T) {
 	})
 	if got := lines(r); !strings.Contains(got, "funcs open: { in: core, gen: false, errors: [ErrA, ErrB] }") {
 		t.Fatalf("got\n%s\n%+v", got, r.Skipped)
+	}
+}
+
+// 설계 검사 오류가 있으면 초안을 만들지 않는다. 읽기는 통과하고 검사에서만 걸리는 설계다.
+func TestDraftRefusesCheckErrors(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "design/d.yaml", "version: 0.5\ngo_module: example.com/x\ntiers: [a, b]\nmodules:\n  low: { tier: a, depends_on: [high] }\n  high: { tier: b }\n")
+	if _, err := Draft(filepath.Join(root, "design"), root); !errors.Is(err, ErrDesign) {
+		t.Fatalf("err = %v", err)
 	}
 }

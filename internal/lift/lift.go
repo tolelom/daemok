@@ -13,9 +13,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tolelom/daemok/internal/check"
 	"github.com/tolelom/daemok/internal/coverage"
 	"github.com/tolelom/daemok/internal/model"
+	"github.com/tolelom/daemok/internal/workspace"
 )
 
 type Node struct {
@@ -72,10 +72,7 @@ func Draft(designDir, root string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	m, diags := model.LoadSources(sources)
-	if !diags.HasErrors() {
-		diags = append(diags, check.Run(m)...)
-	}
+	m, diags := workspace.LoadSources(sources)
 	if diags.HasErrors() {
 		return nil, ErrDesign
 	}
