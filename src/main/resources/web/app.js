@@ -26,7 +26,7 @@
   }
 
   function layout(shown, links) {
-    const graph = new dagre.graphlib.Graph({ compound: true });
+    const graph = new dagre.graphlib.Graph({ compound: true, multigraph: true });
     graph.setGraph({ rankdir: 'TB', nodesep: 24, ranksep: 56, marginx: 24, marginy: 24 + FRAME_LABEL });
     graph.setDefaultEdgeLabel(() => ({}));
     for (const frameInfo of shown.frames) graph.setNode(frameInfo.id, { frame: frameInfo });
@@ -36,7 +36,7 @@
     for (const node of [...shown.frames, ...shown.items]) {
       if (node.parent) graph.setParent(node.id, node.parent);
     }
-    for (const link of links) graph.setEdge(link.from, link.to, { count: link.count });
+    for (const link of links) graph.setEdge(link.from, link.to, { count: link.count, kind: link.kind }, link.kind);
     dagre.layout(graph);
     return graph;
   }
@@ -60,8 +60,8 @@
   function drawEdges(graph) {
     for (const edge of graph.edges()) {
       const info = graph.edge(edge);
-      const group = element('g', { class: 'edge', 'data-from': edge.v, 'data-to': edge.w });
-      group.appendChild(element('polyline', { points: info.points.map((p) => p.x + ',' + p.y).join(' '), 'marker-end': 'url(#arrow)' }));
+      const group = element('g', { class: 'edge ' + info.kind, 'data-from': edge.v, 'data-to': edge.w });
+      group.appendChild(element('polyline', { points: info.points.map((p) => p.x + ',' + p.y).join(' '), 'marker-end': info.kind === 'implements' ? 'url(#hollow)' : 'url(#arrow)' }));
       if (info.count > 1) {
         const middle = info.points[Math.floor(info.points.length / 2)];
         const text = element('text', { class: 'edge-count', x: middle.x + 4, y: middle.y });
@@ -150,7 +150,7 @@
     viewport.replaceChildren();
     state.pinned = null;
     const shown = daemokView.visible(state.tree, state.expanded);
-    const links = daemokView.edges(state.structure.dependencies, shown.ownerOf);
+    const links = daemokView.links(state.structure, shown.ownerOf);
     const graph = layout(shown, links);
     drawFrames(graph, shown);
     drawEdges(graph);
@@ -161,7 +161,9 @@
   function render(structure) {
     state.structure = structure;
     document.getElementById('title').textContent = 'daemok · ' + structure.project;
-    document.getElementById('counts').textContent = '패키지 ' + structure.packages.length + ' · import ' + structure.dependencies.length;
+    const implementations = structure.implementations || [];
+    document.getElementById('counts').textContent = '패키지 ' + structure.packages.length + ' · import ' + structure.dependencies.length +
+      (structure.indexing ? ' · 인덱싱 중이라 구현 관계는 빠짐' : ' · 구현 ' + implementations.length);
     viewport.replaceChildren();
     empty.style.display = structure.packages.length === 0 ? 'flex' : 'none';
     if (structure.packages.length === 0) return;
