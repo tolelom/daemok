@@ -17,7 +17,7 @@ class MapEditorProviderTest : BasePlatformTestCase() {
 
     // JCEF를 쓸 수 없는 IDE(JCEF 플러그인을 끈 경우 등)에서는 오류 대신 안내 문구를 보인다.
     fun testShowsNoticeWithoutJcef() {
-        val editor = MapEditor(MapFile(), jcefSupported = false)
+        val editor = MapEditor(project, MapFile(), jcefSupported = false)
         assertEquals(MapEditor.UNSUPPORTED_TEXT, (editor.component as JBLabel).text)
         Disposer.dispose(editor)
     }
@@ -31,6 +31,6 @@ class MapEditorProviderTest : BasePlatformTestCase() {
     }
 
     fun testMapHtmlIsBundled() {
-        assertTrue(mapHtml().contains("<title>daemok</title>"))
+        assertTrue(MapPage.html().contains("<title>daemok</title>"))
     }
 }

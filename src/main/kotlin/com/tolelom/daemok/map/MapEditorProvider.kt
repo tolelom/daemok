@@ -10,7 +10,7 @@ import com.intellij.openapi.vfs.VirtualFile
 class MapEditorProvider : FileEditorProvider, DumbAware {
     override fun accept(project: Project, file: VirtualFile): Boolean = file is MapFile
 
-    override fun createEditor(project: Project, file: VirtualFile): FileEditor = MapEditor(file as MapFile)
+    override fun createEditor(project: Project, file: VirtualFile): FileEditor = MapEditor(project, file as MapFile)
 
     override fun getEditorTypeId(): String = "daemok-map"
 
