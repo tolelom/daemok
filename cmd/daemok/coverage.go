@@ -5,9 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/tolelom/daemok/internal/check"
 	"github.com/tolelom/daemok/internal/coverage"
-	"github.com/tolelom/daemok/internal/model"
+	"github.com/tolelom/daemok/internal/workspace"
 )
 
 func runCoverage(args []string, stdout, stderr io.Writer) int {
@@ -17,10 +16,7 @@ func runCoverage(args []string, stdout, stderr io.Writer) int {
 	if !parse(fs, args) {
 		return 2
 	}
-	m, diags := model.Load(designDir(*design, *root))
-	if !diags.HasErrors() {
-		diags = append(diags, check.Run(m)...)
-	}
+	m, diags := workspace.Load(designDir(*design, *root))
 	if diags.HasErrors() {
 		printDiags(stdout, diags)
 		fmt.Fprintln(stderr, "설계 오류가 있어 셀 수 없다")
