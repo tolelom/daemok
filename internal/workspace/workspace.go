@@ -5,6 +5,7 @@ package workspace
 import (
 	"bytes"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -87,132 +88,33 @@ func run(m *model.Model, loaded model.Diagnostics, designDir, root string) Resul
 	}
 	files, err := golang.Generate(m)
 	if err != nil {
-		diags.Errorf(yaml.Pos{File: designDir}, "생성할 수 없다: %v", err)
-		diags.Sort()
-		return Result{Model: m, Diagnostics: diags}
+		return generateFailed(m, diags, designDir, err)
 	}
-	existing, err := ScanGenerated(root)
+	existing, err := scanGenerated(root)
 	if err != nil {
-		diags.Errorf(yaml.Pos{File: root}, "코드 루트를 읽을 수 없다: %v", err)
-		diags.Sort()
-		return Result{Model: m, Diagnostics: diags, Fatal: true}
+		return rootUnreadable(m, diags, root, err)
 	}
-	files = withTS(m, root, files, existing, &diags)
+	typescript := tsFile(m, root)
+	diags = append(diags, typescript.warnings...)
+	files, existing = typescript.addTo(files, existing)
 	plan, fresh := planFiles(root, files, existing)
 	scanned := codescan.Scan(m, root)
-	diags = append(diags, scanned...)
+	return newResult(m, diags, fresh, scanned, plan, files)
+}
+
+func generateFailed(m *model.Model, diags model.Diagnostics, designDir string, err error) Result {
+	diags.Errorf(yaml.Pos{File: designDir}, "생성할 수 없다: %v", err)
 	diags.Sort()
-	all := append(slices.Clone(diags), fresh...)
-	all.Sort()
-	code := append(slices.Clone(fresh), scanned...)
-	return Result{Model: m, Diagnostics: all, Plan: plan, Files: files, Others: diags, Code: code}
+	return Result{Model: m, Diagnostics: diags}
 }
 
-func planFiles(root string, files []golang.File, existing map[string][]byte) (*Plan, model.Diagnostics) {
-	var fresh model.Diagnostics
-	plan := &Plan{}
-	for _, f := range files {
-		pos := yaml.Pos{File: filepath.Join(root, filepath.FromSlash(f.Path))}
-		content, isGen := existing[f.Path]
-		if reason := blocked(root, f.Path); reason != "" {
-			plan.Refuse = append(plan.Refuse, Refusal{f.Path, reason})
-			switch reason {
-			case "심볼릭 링크":
-				fresh.Errorf(pos, "생성 경로에 심볼릭 링크가 있다: %s", f.Path)
-			case "디렉토리":
-				fresh.Errorf(pos, "생성 경로에 디렉토리가 있다: %s", f.Path)
-			default:
-				fresh.Errorf(pos, "생성 헤더가 없는 파일이 생성 경로에 있다: %s", f.Path)
-			}
-			continue
-		}
-		switch {
-		case !isGen:
-			plan.Write = append(plan.Write, f)
-			fresh.Errorf(pos, "생성 파일이 없다: %s (daemok gen)", f.Path)
-		case !bytes.Equal(content, f.Content):
-			plan.Write = append(plan.Write, f)
-			fresh.Errorf(pos, "생성 파일이 설계와 다르다: %s (daemok gen)", f.Path)
-		}
-	}
-	for _, p := range staleFiles(files, existing) {
-		plan.Delete = append(plan.Delete, p)
-		fresh.Errorf(yaml.Pos{File: filepath.Join(root, filepath.FromSlash(p))}, "설계에 없는 생성 파일: %s (daemok gen)", p)
-	}
-	return plan, fresh
+func rootUnreadable(m *model.Model, diags model.Diagnostics, root string, err error) Result {
+	diags.Errorf(yaml.Pos{File: root}, "코드 루트를 읽을 수 없다: %v", err)
+	diags.Sort()
+	return Result{Model: m, Diagnostics: diags, Fatal: true}
 }
 
-func staleFiles(files []golang.File, existing map[string][]byte) []string {
-	out := map[string]bool{}
-	for _, f := range files {
-		out[f.Path] = true
-	}
-	var stale []string
-	for p := range existing {
-		if !out[p] {
-			stale = append(stale, p)
-		}
-	}
-	sort.Strings(stale)
-	return stale
-}
-
-func withTS(m *model.Model, root string, files []golang.File, existing map[string][]byte, diags *model.Diagnostics) []golang.File {
-	content, ok := ts.Generate(m)
-	if !ok {
-		return files
-	}
-	p := path.Clean(m.TSOut)
-	full := filepath.Join(root, filepath.FromSlash(p))
-	if st, err := os.Stat(filepath.Dir(full)); err != nil || !st.IsDir() {
-		diags.Warnf(m.TSOutPos, "ts_out 디렉토리가 없어 TS 파일을 쓰지 않는다: %s", p)
-		return files
-	}
-	if hasHeader(full) {
-		if src, err := os.ReadFile(full); err == nil {
-			existing[p] = bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n"))
-		}
-	}
-	return append(files, golang.File{Path: p, Content: content})
-}
-
-func blocked(root, slashPath string) string {
-	p := root
-	parts := strings.Split(slashPath, "/")
-	for i, el := range parts {
-		p = filepath.Join(p, el)
-		st, err := os.Lstat(p)
-		if err != nil {
-			return ""
-		}
-		if st.Mode()&os.ModeSymlink != 0 {
-			return "심볼릭 링크"
-		}
-		if i == len(parts)-1 {
-			if st.IsDir() {
-				return "디렉토리"
-			}
-			if !hasHeader(p) {
-				return "생성 헤더가 없는 파일"
-			}
-		}
-	}
-	return ""
-}
-
-func hasHeader(p string) bool {
-	src, err := os.ReadFile(p)
-	if err != nil {
-		return false
-	}
-	return golang.IsDaemokGenerated(src)
-}
-
-func DefaultDesignDir(root string) string { return filepath.Join(root, "design") }
-
-func SkipDir(name string) bool { return gosrc.SkipDir(name) }
-
-func ScanGenerated(root string) (map[string][]byte, error) {
+func scanGenerated(root string) (map[string][]byte, error) {
 	out := map[string][]byte{}
 	if _, err := os.Stat(root); os.IsNotExist(err) {
 		return out, nil
@@ -230,13 +132,9 @@ func ScanGenerated(root string) (map[string][]byte, error) {
 		if !strings.HasSuffix(p, ".go") || d.Type()&fs.ModeSymlink != 0 {
 			return nil
 		}
-		src, err := os.ReadFile(p)
-		if err != nil {
+		src, generated, err := readGenerated(p)
+		if err != nil || !generated {
 			return err
-		}
-		src = bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n"))
-		if !golang.IsDaemokGenerated(src) {
-			return nil
 		}
 		rel, err := filepath.Rel(root, p)
 		if err != nil {
@@ -246,6 +144,174 @@ func ScanGenerated(root string) (map[string][]byte, error) {
 		return nil
 	})
 	return out, err
+}
+
+func SkipDir(name string) bool { return gosrc.SkipDir(name) }
+
+func readGenerated(p string) (src []byte, generated bool, err error) {
+	src, err = os.ReadFile(p)
+	if err != nil {
+		return nil, false, err
+	}
+	src = bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n"))
+	return src, golang.IsDaemokGenerated(src), nil
+}
+
+type tsOutput struct {
+	file     *golang.File
+	onDisk   []byte
+	warnings model.Diagnostics
+}
+
+func tsFile(m *model.Model, root string) tsOutput {
+	content, ok := ts.Generate(m)
+	if !ok {
+		return tsOutput{}
+	}
+	p := path.Clean(m.TSOut)
+	full := filepath.Join(root, filepath.FromSlash(p))
+	if st, err := os.Stat(filepath.Dir(full)); err != nil || !st.IsDir() {
+		var warnings model.Diagnostics
+		warnings.Warnf(m.TSOutPos, "ts_out 디렉토리가 없어 TS 파일을 쓰지 않는다: %s", p)
+		return tsOutput{warnings: warnings}
+	}
+	out := tsOutput{file: &golang.File{Path: p, Content: content}}
+	if src, generated, err := readGenerated(full); err == nil && generated {
+		out.onDisk = src
+	}
+	return out
+}
+
+func (t tsOutput) addTo(files []golang.File, existing map[string][]byte) ([]golang.File, map[string][]byte) {
+	if t.file == nil {
+		return files, existing
+	}
+	existing = maps.Clone(existing)
+	if t.onDisk != nil {
+		existing[t.file.Path] = t.onDisk
+	}
+	return append(slices.Clone(files), *t.file), existing
+}
+
+func planFiles(root string, files []golang.File, existing map[string][]byte) (*Plan, model.Diagnostics) {
+	var fresh model.Diagnostics
+	plan := &Plan{}
+	for _, f := range files {
+		pos := yaml.Pos{File: filepath.Join(root, filepath.FromSlash(f.Path))}
+		if kind := blocked(root, f.Path); kind != notBlocked {
+			plan.Refuse = append(plan.Refuse, Refusal{
+				Path:   f.Path,
+				Reason: kind.reason(),
+			})
+			fresh.Errorf(pos, kind.diagnostic(), f.Path)
+			continue
+		}
+		content, generated := existing[f.Path]
+		switch {
+		case !generated:
+			plan.Write = append(plan.Write, f)
+			fresh.Errorf(pos, "생성 파일이 없다: %s (daemok gen)", f.Path)
+		case !bytes.Equal(content, f.Content):
+			plan.Write = append(plan.Write, f)
+			fresh.Errorf(pos, "생성 파일이 설계와 다르다: %s (daemok gen)", f.Path)
+		}
+	}
+	for _, p := range staleFiles(files, existing) {
+		plan.Delete = append(plan.Delete, p)
+		fresh.Errorf(yaml.Pos{File: filepath.Join(root, filepath.FromSlash(p))}, "설계에 없는 생성 파일: %s (daemok gen)", p)
+	}
+	return plan, fresh
+}
+
+func blocked(root, slashPath string) blockKind {
+	p := root
+	parts := strings.Split(slashPath, "/")
+	for i, el := range parts {
+		p = filepath.Join(p, el)
+		st, err := os.Lstat(p)
+		if err != nil {
+			return notBlocked
+		}
+		if st.Mode()&os.ModeSymlink != 0 {
+			return blockedBySymlink
+		}
+		if i == len(parts)-1 {
+			if st.IsDir() {
+				return blockedByDirectory
+			}
+			if !hasHeader(p) {
+				return blockedByHandwritten
+			}
+		}
+	}
+	return notBlocked
+}
+
+type blockKind int
+
+const (
+	notBlocked blockKind = iota
+	blockedBySymlink
+	blockedByDirectory
+	blockedByHandwritten
+)
+
+func (k blockKind) reason() string {
+	switch k {
+	case blockedBySymlink:
+		return "심볼릭 링크"
+	case blockedByDirectory:
+		return "디렉토리"
+	default:
+		return "생성 헤더가 없는 파일"
+	}
+}
+
+func (k blockKind) diagnostic() string {
+	switch k {
+	case blockedBySymlink:
+		return "생성 경로에 심볼릭 링크가 있다: %s"
+	case blockedByDirectory:
+		return "생성 경로에 디렉토리가 있다: %s"
+	default:
+		return "생성 헤더가 없는 파일이 생성 경로에 있다: %s"
+	}
+}
+
+func hasHeader(p string) bool {
+	_, generated, err := readGenerated(p)
+	return err == nil && generated
+}
+
+func staleFiles(files []golang.File, existing map[string][]byte) []string {
+	out := map[string]bool{}
+	for _, f := range files {
+		out[f.Path] = true
+	}
+	var stale []string
+	for p := range existing {
+		if !out[p] {
+			stale = append(stale, p)
+		}
+	}
+	sort.Strings(stale)
+	return stale
+}
+
+func newResult(m *model.Model, diags, fresh, scanned model.Diagnostics, plan *Plan, files []golang.File) Result {
+	others := append(slices.Clone(diags), scanned...)
+	others.Sort()
+	all := append(slices.Clone(others), fresh...)
+	all.Sort()
+	code := append(slices.Clone(fresh), scanned...)
+	return Result{
+		Model:       m,
+		Diagnostics: all,
+		Plan:        plan,
+		Files:       files,
+		Others:      others,
+		Code:        code,
+	}
 }
 
 func Apply(root string, plan *Plan) error {
@@ -284,3 +350,5 @@ func removeEmptyDirs(root, dir string) {
 		dir = filepath.Dir(dir)
 	}
 }
+
+func DefaultDesignDir(root string) string { return filepath.Join(root, "design") }

@@ -235,8 +235,8 @@
 ## internal/workspace/workspace.go
 
 - `Check`: 코드 루트가 없으면 대조할 코드가 없어 통과로 보이므로 진행하지 않는다. gen은 없는 루트에 처음 생성할 수 있어야 하므로 Run을 그대로 쓴다.
-- `withTS`: ts_out은 코드 루트 밖일 수 있어 ScanGenerated가 찾지 않는다. 상위 디렉토리가 없으면 프론트 저장소가 없는 곳으로 보고 쓰지 않는다. 경고는 gen도 출력하도록 대조 진단이 아닌 diags에 넣는다.
-- `ScanGenerated`: 아직 없는 코드 루트는 처음 생성할 때 만든다.
+- `tsFile`: ts_out은 코드 루트 밖일 수 있어 scanGenerated가 찾지 않는다. 상위 디렉토리가 없으면 프론트 저장소가 없는 곳으로 보고 쓰지 않는다. 경고는 gen도 출력하도록 대조 진단이 아닌 diags에 넣는다.
+- `scanGenerated`: 아직 없는 코드 루트는 처음 생성할 때 만든다.
 
 ## internal/yaml/block.go
 
