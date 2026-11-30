@@ -25,3 +25,5 @@ jobs:
         run: |
           out=$(gofmt -l $(git ls-files '*.go' | grep -v /testdata/))
           if [ -n "$out" ]; then echo "$out"; exit 1; fi
+      - name: daemok self-check
+        run: go run ./cmd/daemok check --strict

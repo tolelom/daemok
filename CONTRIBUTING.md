@@ -8,6 +8,7 @@ CI(`.github/workflows/ci.yml`)와 같은 검사입니다.
 go vet ./...
 go test ./...
 gofmt -l $(git ls-files '*.go' | grep -v /testdata/)   # 출력이 없어야 통과
+go run ./cmd/daemok check --strict                       # daemok 자신의 설계(design/daemok.yaml) 검사
 ```
 
 `.github/workflows/vuln.yml`은 최신 stable Go로 govulncheck를 돌립니다. push·PR 때와 주 1회 돕니다.
