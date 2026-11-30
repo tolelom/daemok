@@ -8,11 +8,13 @@ GoLand 2026.3 · Kotlin
 
 ## 지금 되는 것
 
-- Tools → Open daemok Map으로 프로젝트마다 하나인 지도 탭을 엽니다. 지금은 빈 화면입니다.
+- 메인 툴바 오른쪽의 daemok 아이콘이나 Tools → Open daemok Map으로 프로젝트마다 하나인 지도 탭을 엽니다.
+- 지도는 프로젝트 안 Go 패키지를 상자로, 패키지 사이 import를 화살표로 그리고, import되는 패키지가 아래에 오도록 배치합니다. 끌어서 이동, 휠로 확대·축소, 상자를 더블클릭하면 Project 창에서 그 디렉토리를 고릅니다.
+- 탭을 열 때와 새로고침 버튼을 누를 때 구조를 다시 읽습니다.
 
 ## 설치
 
-1. [Releases](https://github.com/tolelom/daemok/releases)에서 `daemok-<버전>.zip`을 받습니다.
+1. `./gradlew buildPlugin`으로 `build/distributions/daemok-<버전>.zip`을 만듭니다.
 2. GoLand Settings → Plugins → 톱니바퀴 → Install Plugin from Disk에서 zip을 고릅니다.
 
 ## 개발

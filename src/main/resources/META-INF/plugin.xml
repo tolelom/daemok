@@ -13,8 +13,9 @@
     </extensions>
 
     <actions>
-        <action id="daemok.OpenMap" class="com.tolelom.daemok.map.OpenMapAction" text="Open daemok Map">
+        <action id="daemok.OpenMap" class="com.tolelom.daemok.map.OpenMapAction" text="Open daemok Map" icon="/icons/daemok.svg">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="MainToolbarRight" anchor="first"/>
         </action>
     </actions>
 </idea-plugin>
