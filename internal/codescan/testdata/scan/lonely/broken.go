@@ -1,3 +1,0 @@
-package lonely
-
-func broken( {
