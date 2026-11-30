@@ -1,0 +1,16 @@
+<idea-plugin>
+    <id>com.tolelom.daemok</id>
+    <name>daemok</name>
+    <vendor>tolelom</vendor>
+    <description>Shows the structure of a Go project in a GoLand editor tab and lets you change the code from there.</description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.go</depends>
+    <depends>com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+    </extensions>
+
+    <actions>
+    </actions>
+</idea-plugin>
