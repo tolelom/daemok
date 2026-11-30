@@ -4,6 +4,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.LightVirtualFile
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.ui.components.JBLabel
+import com.intellij.ui.jcef.JBCefApp
 
 class MapEditorProviderTest : BasePlatformTestCase() {
 
@@ -21,8 +22,9 @@ class MapEditorProviderTest : BasePlatformTestCase() {
         Disposer.dispose(editor)
     }
 
-    // JCEF가 있으면 지도 자리에 브라우저가 들어간다.
+    // JCEF가 있으면 지도 자리에 브라우저가 들어간다. GitHub ubuntu 실행기에는 JCEF가 없어 그곳에서는 확인하지 않는다.
     fun testShowsBrowserWithJcef() {
+        if (!JBCefApp.isSupported()) return
         val editor = MapEditorProvider().createEditor(project, MapFile())
         assertFalse(editor.component is JBLabel)
         Disposer.dispose(editor)
