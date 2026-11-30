@@ -1,6 +1,7 @@
 package com.tolelom.daemok.map
 
 import com.intellij.openapi.components.service
+import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.FileEditorManagerTestCase
 import com.intellij.testFramework.PlatformTestUtil
 
@@ -23,5 +24,17 @@ class MapOpenerTest : FileEditorManagerTestCase() {
         openMap()
         val file = manager!!.openFiles.filterIsInstance<MapFile>().single()
         assertTrue(manager!!.getAllEditors(file).any { it is MapEditor })
+    }
+
+    // 탭을 닫으면 편집기(와 그 아래 브라우저)가 해제되고, 다시 열면 새 편집기가 만들어진다.
+    fun testCloseReleasesEditorAndReopenCreatesNewOne() {
+        openMap()
+        val file = manager!!.openFiles.filterIsInstance<MapFile>().single()
+        val first = manager!!.getAllEditors(file).filterIsInstance<MapEditor>().single()
+        manager!!.closeFile(file)
+        assertTrue(Disposer.isDisposed(first))
+        openMap()
+        val second = manager!!.getAllEditors(file).filterIsInstance<MapEditor>().single()
+        assertNotSame(first, second)
     }
 }
