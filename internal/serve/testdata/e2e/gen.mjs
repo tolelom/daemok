@@ -1,5 +1,5 @@
 // 생성 미리보기 e2e: 탭이 파일마다 상태를 보이고, 파일을 누르면 생성할 내용을 보이는지 본다.
-// 사용: node scripts/e2e/gen.mjs <serve URL>. 설계와 코드는 TestUIGenE2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/gen.mjs <serve URL>. 설계와 코드는 TestUIGenE2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];

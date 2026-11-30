@@ -2,7 +2,7 @@
 // 모듈 탭 왼쪽 목록이 같은 영역으로 묶이고 하위 패키지가 부모 아래 들어가며 이름이 잘리지 않는지, 머리글과 사실 칸을 본다.
 // 어떤 관계선도 끝점이 아닌 상자를 지나지 않는지, 같은 줄 관계선이 이웃이면 직선, 건너면 줄 위로 가고, 같은 두 상자 사이 선은 차선을 나누는지,
 // 띠가 디렉토리 영역이고 띠 이름이 상자에 닿지 않는지, 하위 패키지가 부모 상자로 접히고 관계선과 찾기도 부모로 모이는지 본다.
-// 사용: node scripts/e2e/mapdense.mjs <serve URL>. 코드는 TestUIMapDenseE2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/mapdense.mjs <serve URL>. 코드는 TestUIMapDenseE2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];

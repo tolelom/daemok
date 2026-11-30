@@ -1,5 +1,5 @@
 // L3 초안 e2e: 탭이 초안과 옮기지 않은 선언을 보여 주고, 저장하면 빈 초안이 되는지 본다.
-// 사용: node scripts/e2e/l3.mjs <serve URL>. 설계와 코드는 TestUIL3E2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/l3.mjs <serve URL>. 설계와 코드는 TestUIL3E2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];
