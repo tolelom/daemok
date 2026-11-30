@@ -1,6 +1,7 @@
 package com.tolelom.daemok.structure
 
 import com.intellij.openapi.application.runReadActionBlocking
+import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 class StructureReaderTest : BasePlatformTestCase() {
@@ -55,5 +56,16 @@ class StructureReaderTest : BasePlatformTestCase() {
         assertTrue(json.contains("\"packages\""))
         assertTrue(json.contains("\"dependencies\""))
         assertTrue(json.contains("\"importPath\":\"example.com/tools/gen\""))
+    }
+
+    // 프론트엔드가 같이 있는 저장소의 node_modules와 사용자가 Excluded로 표시한 폴더 안 Go 파일은 프로젝트 패키지가 아니다.
+    fun testSkipsNodeModulesAndExcludedFolders() {
+        add("go.mod", "module example.com/app\n")
+        add("api/api.go", "package api\n")
+        add("web/node_modules/flatted/golang/pkg/flatted/flatted.go", "package flatted\n")
+        val built = myFixture.addFileToProject("build/out/out.go", "package out\n").virtualFile.parent.parent
+        PsiTestUtil.addExcludedRoot(module, built)
+        val structure = runReadActionBlocking { StructureReader.read(project) }
+        assertEquals(listOf("example.com/app/api"), structure.packages.map { it.importPath })
     }
 }

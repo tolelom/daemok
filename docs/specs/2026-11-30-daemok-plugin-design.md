@@ -92,7 +92,7 @@ GoLand
 
 - 상자가 되는 것은 프로젝트 안 Go 모듈의 패키지입니다. `go.work`나 중첩 `go.mod`로 모듈이 여럿이면 모두 넣습니다.
 - 표준 라이브러리와 외부 모듈 패키지는 상자로 그리지 않습니다.
-- `_test.go` 파일과 `vendor/`, `testdata/`는 넣지 않습니다.
+- `_test.go` 파일과 `vendor/`, `testdata/`, `node_modules/`, IDE에서 Excluded로 표시한 폴더는 넣지 않습니다.
 - 빌드 태그는 모두 참으로 보아 어느 플랫폼의 파일이든 읽습니다. 기존 Go 구현의 `gosrc`와 같은 기준입니다.
 
 ## 화면 갱신

@@ -2,6 +2,7 @@ package com.tolelom.daemok.structure
 
 import com.goide.psi.GoFile
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
@@ -29,8 +30,10 @@ object StructureReader {
 
     private fun goSources(project: Project, root: VirtualFile): List<GoSource> {
         val modules = ModuleFinder(root)
+        val index = ProjectFileIndex.getInstance(project)
         val sources = mutableListOf<GoSource>()
-        VfsUtilCore.iterateChildrenRecursively(root, { !it.isDirectory || it == root || !isSkippedDir(it.name) }) { file ->
+        val walkInto = { dir: VirtualFile -> dir == root || (!isSkippedDir(dir.name) && !index.isExcluded(dir)) }
+        VfsUtilCore.iterateChildrenRecursively(root, { !it.isDirectory || walkInto(it) }) { file ->
             if (isProductionGoFile(file)) {
                 goSource(project, root, modules, file)?.let { sources.add(it) }
             }
@@ -40,7 +43,7 @@ object StructureReader {
     }
 
     private fun isSkippedDir(name: String): Boolean =
-        name == "vendor" || name == "testdata" || name.startsWith(".") || name.startsWith("_")
+        name == "vendor" || name == "testdata" || name == "node_modules" || name.startsWith(".") || name.startsWith("_")
 
     private fun isProductionGoFile(file: VirtualFile): Boolean =
         !file.isDirectory && file.name.endsWith(".go") && !file.name.endsWith("_test.go")
