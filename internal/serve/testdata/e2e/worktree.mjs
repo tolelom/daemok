@@ -1,5 +1,5 @@
 // worktree e2e: 분석 모드에서 같은 저장소의 설계 있는 worktree를 머리 링크로 열고, 프로젝트 서랍의 같은 저장소 목록을 본다.
-// 사용: node scripts/e2e/worktree.mjs <serve URL>. 저장소는 TestUIWorktreeE2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/worktree.mjs <serve URL>. 저장소는 TestUIWorktreeE2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];

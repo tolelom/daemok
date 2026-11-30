@@ -34,7 +34,7 @@ groups:
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "edit.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "edit.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -85,7 +85,7 @@ events:
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "map.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "map.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -108,7 +108,7 @@ func TestUIL3E2E(t *testing.T) {
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "l3.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "l3.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -134,7 +134,7 @@ func TestUIGenE2E(t *testing.T) {
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "gen.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "gen.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -185,7 +185,7 @@ func TestUIMapDenseE2E(t *testing.T) {
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "mapdense.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "mapdense.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -206,7 +206,7 @@ func TestUIWorktreeE2E(t *testing.T) {
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "worktree.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "worktree.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -231,7 +231,7 @@ func TestUIInitWorktreeE2E(t *testing.T) {
 	local(t, s)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
-	out, err := exec.Command(node, filepath.Join("..", "..", "scripts", "e2e", "initwt.mjs"), srv.URL+"/").CombinedOutput()
+	out, err := exec.Command(node, filepath.Join("testdata", "e2e", "initwt.mjs"), srv.URL+"/").CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}

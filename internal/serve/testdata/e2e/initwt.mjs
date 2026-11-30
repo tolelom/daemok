@@ -1,5 +1,5 @@
 // 초안 worktree e2e: 분석 모드 초안 탭에서 커밋 안 된 변경 경고를 보고, 새 worktree에 저장하면 그 worktree가 대조 모드로 열리는지 본다.
-// 사용: node scripts/e2e/initwt.mjs <serve URL>. 저장소는 TestUIInitWorktreeE2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/initwt.mjs <serve URL>. 저장소는 TestUIInitWorktreeE2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];

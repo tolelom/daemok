@@ -75,9 +75,3 @@
 | [Ossature](https://github.com/ossature/ossature) | 섹션 규약이 있는 마크다운 스펙·아키텍처와 고정 문법의 검증 케이스에서 LLM이 코드를 빌드 | 요구사항 ID가 없다. 결정적으로 생성하는 것은 테스트 하네스뿐이고 계약 준수는 LLM 리뷰가 판정한다. import 규칙 검사, 시각화, 기존 코드 도입이 없다 |
 | Structurizr, LikeC4 | 텍스트를 다이어그램으로 | 코드 생성과 검증이 없다 |
 | go-arch-lint, arch-go, depguard | import 규칙 검사 | 검사만 하고 설계 모델이 없다 |
-
-## 프로토타입
-
-[prototype/daemok-v2.html](../../prototype/daemok-v2.html). 브라우저로 바로 연다.
-
-tolchain과 tolelog 설계 파일을 편집하면 R~L3 지도, 설계 검사, 생성될 Go·TS 코드가 바로 바뀐다. 코드 대조 탭은 저장소 스냅샷 기준의 고정값이다.

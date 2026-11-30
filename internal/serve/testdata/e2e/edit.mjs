@@ -1,5 +1,5 @@
 // 화면 편집 e2e: headless 브라우저로 모듈 탭에서 tier 바꾸기, 의존 추가·삭제, 지도에서 모듈 추가를 한다.
-// 사용: node scripts/e2e/edit.mjs <serve URL>.
+// 사용: node internal/serve/testdata/e2e/edit.mjs <serve URL>.
 // 페이지 예외가 있으면 1로 끝난다. 파일 내용 확인은 이 스크립트를 부르는 Go 테스트가 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 

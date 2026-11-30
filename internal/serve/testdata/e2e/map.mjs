@@ -1,7 +1,7 @@
 // 지도 e2e: 관계선이 처음부터 흐리게 보이는지, 감춘 종류는 안 보이는지, tier 안 배치가 선 교차를 줄이는지,
 // 올린 모듈과 이어진 상자 부제가 관계(사용, 제공, 발행, 구독, 등록)로 바뀌었다 돌아오는지,
 // 모듈 탭의 같은 진단이 묶이는지, 시스템 설정이 라이트면 밝은 바탕인지 본다.
-// 사용: node scripts/e2e/map.mjs <serve URL>. 설계는 TestUIMapE2E의 것을 전제로 한다.
+// 사용: node internal/serve/testdata/e2e/map.mjs <serve URL>. 설계는 TestUIMapE2E의 것을 전제로 한다.
 import { openBrowser, runSteps, sleep } from './browser.mjs';
 
 const url = process.argv[2];
