@@ -9,7 +9,9 @@ class MapPageTest : BasePlatformTestCase() {
         val html = MapPage.html()
         assertTrue(html.contains("dagre"))
         assertTrue(html.contains("window.daemok"))
+        assertTrue(html.contains("daemokView"))
         assertFalse(html.contains("<!--DAGRE-->"))
         assertFalse(html.contains("<!--APP-->"))
+        assertFalse(html.contains("<!--VIEW-->"))
     }
 }

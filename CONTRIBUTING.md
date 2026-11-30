@@ -6,6 +6,7 @@ CI(`.github/workflows/ci.yml`)와 같은 검사입니다.
 
 ```bash
 ./gradlew buildPlugin verifyPluginStructure test
+node --test src/test/js/*.test.js   # 화면의 묶음·화살표 로직(view.js)
 ```
 
 GoLand를 내려받지 않고 설치된 GoLand로 빌드하려면 경로를 넘깁니다.

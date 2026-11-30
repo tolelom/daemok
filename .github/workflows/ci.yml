@@ -21,3 +21,5 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: build, verify, test
         run: ./gradlew buildPlugin verifyPluginStructure test
+      - name: screen logic test
+        run: node --test src/test/js/*.test.js
