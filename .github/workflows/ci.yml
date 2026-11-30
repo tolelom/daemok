@@ -14,16 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-java@v6
         with:
-          go-version-file: go.mod
-      - name: vet
-        run: go vet ./...
-      - name: test
-        run: go test ./...
-      - name: gofmt
-        run: |
-          out=$(gofmt -l $(git ls-files '*.go' | grep -v /testdata/))
-          if [ -n "$out" ]; then echo "$out"; exit 1; fi
-      - name: daemok self-check
-        run: go run ./cmd/daemok check --strict
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: build, verify, test
+        run: ./gradlew buildPlugin verifyPluginStructure test
