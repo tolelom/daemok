@@ -13,14 +13,15 @@
   #title { font-weight: 600; }
   #counts { color: var(--muted); }
   #refresh { margin-left: auto; background: none; color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 2px 10px; cursor: pointer; }
-  #map { width: 100%; height: calc(100% - 33px); cursor: grab; }
+  #map { position: relative; width: 100%; height: calc(100% - 33px); overflow: hidden; cursor: grab; }
   #map.dragging { cursor: grabbing; }
+  #canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--muted); }
   .node rect { fill: var(--box); stroke: var(--line); }
   .node:hover rect { stroke: var(--accent); }
   .node text { fill: var(--fg); font-size: 12px; dominant-baseline: central; text-anchor: middle; pointer-events: none; }
   .edge { fill: none; stroke: var(--line); stroke-width: 1; }
   #arrow path { fill: var(--line); }
-  #empty { fill: var(--muted); text-anchor: middle; }
 </style>
 </head>
 <body>
@@ -29,14 +30,19 @@
   <span id="counts">읽는 중</span>
   <button id="refresh" type="button">새로고침</button>
 </header>
-<svg id="map" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z"/>
-    </marker>
-  </defs>
-  <g id="viewport"></g>
-</svg>
+<div id="map">
+  <div id="canvas">
+    <svg id="graph" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z"/>
+        </marker>
+      </defs>
+      <g id="viewport"></g>
+    </svg>
+  </div>
+  <div id="empty">go.mod 아래에 Go 패키지가 없습니다</div>
+</div>
 <!--DAGRE-->
 <!--APP-->
 </body>
