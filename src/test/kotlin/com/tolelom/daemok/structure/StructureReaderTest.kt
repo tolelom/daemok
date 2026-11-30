@@ -1,6 +1,8 @@
 package com.tolelom.daemok.structure
 
 import com.intellij.openapi.application.runReadActionBlocking
+import com.goide.sdk.GoSdkService
+import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -68,4 +70,29 @@ class StructureReaderTest : BasePlatformTestCase() {
         val structure = runReadActionBlocking { StructureReader.read(project) }
         assertEquals(listOf("example.com/app/api"), structure.packages.map { it.importPath })
     }
+
+    // 구현 관계: 다른 패키지의 interface를 구현하는 타입(값·포인터 리시버 모두)이 있으면 그 패키지에서 interface 패키지로 간선이 생긴다.
+    // 빈 interface와 같은 패키지 안 구현은 구현 관계가 아니다.
+    // 시그니처의 string을 풀려면 Go SDK가 있어야 해서 PATH의 go로 GOROOT를 잡는다. 테스트 환경은 import 경로를 모듈로 풀지 못해
+    // 다른 패키지 interface를 품은 interface의 구현은 여기서 확인하지 않는다.
+    fun testReadsImplementations() {
+        GoSdkService.getInstance(project).setSdkHomePath(goRoot())
+        add("go.mod", "module example.com/hub\n")
+        add("contract/host/host.go", "package host\n\ntype Module interface {\n\tName() string\n}\n\ntype Any interface{}\n\ntype local struct{}\n\nfunc (local) Name() string { return \"\" }\n")
+        add("core/core.go", "package core\n\ntype Core struct{}\n\nfunc (Core) Name() string { return \"core\" }\n")
+        add("atfr/atfr.go", "package atfr\n\ntype Product struct{}\n\nfunc (*Product) Name() string { return \"atfr\" }\n")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        val structure = runReadActionBlocking { StructureReader.read(project) }
+        assertEquals(
+            listOf(
+                Implementation("example.com/hub/atfr", "example.com/hub/contract/host"),
+                Implementation("example.com/hub/core", "example.com/hub/contract/host"),
+            ),
+            structure.implementations,
+        )
+        assertFalse(structure.indexing)
+    }
+
+    private fun goRoot(): String =
+        ProcessBuilder("go", "env", "GOROOT").start().inputStream.bufferedReader().readText().trim()
 }
