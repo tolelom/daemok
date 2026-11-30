@@ -1,6 +1,6 @@
 # 모델
 
-설계 파일 형식 v0.5. [프로토타입](../../prototype/daemok-v2.html)은 v0.2를 읽으며, 그 뒤에 더해진 `gen` 필드, 알 수 없는 키 오류, 관계 종류, 이벤트, 흐름은 반영하지 않는다.
+설계 파일 형식 v0.5.
 
 ## 예시
 
@@ -229,4 +229,4 @@ flows:
 
 - [tolchain tx_modules](02-slice-tolchain.md)
 - [tolelog 게시글](03-slice-tolelog.md)
-- 전체 설계 파일: [prototype/daemok-v2.html](../../prototype/daemok-v2.html)의 `SAMPLES`
+- 전체 설계 파일: daemok 자신의 [design/daemok.yaml](../../design/daemok.yaml), tolchain 샘플 [internal/model/testdata/tolchain/design/tolchain.yaml](../../internal/model/testdata/tolchain/design/tolchain.yaml)
