@@ -2,8 +2,12 @@
   const SVG = 'http://www.w3.org/2000/svg';
   const NODE_HEIGHT = 28;
   const NODE_PADDING = 14;
-  const svg = document.getElementById('map');
+  const map = document.getElementById('map');
+  const canvas = document.getElementById('canvas');
+  const graphSvg = document.getElementById('graph');
   const viewport = document.getElementById('viewport');
+  const empty = document.getElementById('empty');
+  let frame = 0;
   const view = { scale: 1, x: 0, y: 0 };
   const measure = document.createElement('canvas').getContext('2d');
   measure.font = '12px system-ui, sans-serif';
@@ -54,34 +58,31 @@
     }
   }
 
-  function drawEmpty() {
-    const text = element('text', { id: 'empty', x: svg.clientWidth / 2, y: svg.clientHeight / 2 });
-    text.textContent = 'go.mod 아래에 Go 패키지가 없습니다';
-    viewport.appendChild(text);
-  }
-
   function fit(graph) {
     const size = graph.graph();
-    const scale = Math.min(1, svg.clientWidth / size.width, svg.clientHeight / size.height);
+    graphSvg.setAttribute('width', size.width);
+    graphSvg.setAttribute('height', size.height);
+    const scale = Math.min(1, map.clientWidth / size.width, map.clientHeight / size.height);
     view.scale = scale;
-    view.x = (svg.clientWidth - size.width * scale) / 2;
-    view.y = Math.max(0, (svg.clientHeight - size.height * scale) / 2);
+    view.x = (map.clientWidth - size.width * scale) / 2;
+    view.y = Math.max(0, (map.clientHeight - size.height * scale) / 2);
     apply();
   }
 
   function apply() {
-    viewport.setAttribute('transform', 'translate(' + view.x + ',' + view.y + ') scale(' + view.scale + ')');
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      canvas.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.scale + ')';
+    });
   }
 
   function render(structure) {
     document.getElementById('title').textContent = 'daemok · ' + structure.project;
     document.getElementById('counts').textContent = '패키지 ' + structure.packages.length + ' · import ' + structure.dependencies.length;
     viewport.replaceChildren();
-    view.scale = 1; view.x = 0; view.y = 0; apply();
-    if (structure.packages.length === 0) {
-      drawEmpty();
-      return;
-    }
+    empty.style.display = structure.packages.length === 0 ? 'flex' : 'none';
+    if (structure.packages.length === 0) return;
     const graph = layout(structure);
     drawEdges(graph);
     drawNodes(graph);
@@ -90,9 +91,9 @@
 
   function enablePan() {
     let start = null;
-    svg.addEventListener('mousedown', (event) => {
+    map.addEventListener('mousedown', (event) => {
       start = { x: event.clientX - view.x, y: event.clientY - view.y };
-      svg.classList.add('dragging');
+      map.classList.add('dragging');
     });
     window.addEventListener('mousemove', (event) => {
       if (!start) return;
@@ -102,16 +103,16 @@
     });
     window.addEventListener('mouseup', () => {
       start = null;
-      svg.classList.remove('dragging');
+      map.classList.remove('dragging');
     });
   }
 
   function enableZoom() {
-    svg.addEventListener('wheel', (event) => {
+    map.addEventListener('wheel', (event) => {
       event.preventDefault();
       const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
       const scale = Math.min(4, Math.max(0.1, view.scale * factor));
-      const box = svg.getBoundingClientRect();
+      const box = map.getBoundingClientRect();
       const cx = event.clientX - box.left;
       const cy = event.clientY - box.top;
       view.x = cx - (cx - view.x) * (scale / view.scale);
