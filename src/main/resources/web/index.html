@@ -17,10 +17,18 @@
   #map.dragging { cursor: grabbing; }
   #canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
   #empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--muted); }
+  .node { cursor: pointer; }
   .node rect { fill: var(--box); stroke: var(--line); }
+  .node.group rect { stroke-dasharray: 4 2; }
   .node:hover rect { stroke: var(--accent); }
   .node text { fill: var(--fg); font-size: 12px; dominant-baseline: central; text-anchor: middle; pointer-events: none; }
-  .edge { fill: none; stroke: var(--line); stroke-width: 1; }
+  .node.dim { opacity: 0.25; }
+  .frame rect { fill: none; stroke: var(--line); stroke-opacity: 0.6; }
+  .frame-label { fill: var(--muted); font-size: 11px; dominant-baseline: central; cursor: pointer; }
+  .edge polyline { fill: none; stroke: var(--line); stroke-width: 1; }
+  .edge-count { fill: var(--muted); font-size: 10px; }
+  .edge.dim { opacity: 0.12; }
+  .edge.focus polyline { stroke: var(--accent); stroke-width: 1.6; }
   #arrow path { fill: var(--line); }
 </style>
 </head>
@@ -44,6 +52,7 @@
   <div id="empty">go.mod 아래에 Go 패키지가 없습니다</div>
 </div>
 <!--DAGRE-->
+<!--VIEW-->
 <!--APP-->
 </body>
 </html>
