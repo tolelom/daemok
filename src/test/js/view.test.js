@@ -70,3 +70,17 @@ test('root package is a top level item', () => {
   const shown = view.visible(tree, new Set());
   assert.deepStrictEqual(shown.items.map((i) => i.id).sort(), ['a', 'pkg:.']);
 });
+
+// 구현 관계도 import와 같은 방식으로 보이는 항목 사이에 합쳐지고, 종류가 붙는다.
+test('implementations aggregate like imports with their kind', () => {
+  const tree = view.buildTree(shop.packages);
+  const shown = view.visible(tree, new Set());
+  const impls = [
+    { from: 'e.com/m/internal/cart/add', to: 'e.com/m/cmd/shop' },
+    { from: 'e.com/m/internal/price', to: 'e.com/m/cmd/shop' },
+  ];
+  assert.deepStrictEqual(view.links({ ...shop, implementations: impls }, shown.ownerOf), [
+    { from: 'cmd', to: 'internal', count: 2, kind: 'import' },
+    { from: 'internal', to: 'cmd', count: 2, kind: 'implements' },
+  ]);
+});

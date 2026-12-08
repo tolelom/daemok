@@ -72,6 +72,12 @@
       .sort((a, b) => (a.from === b.from ? (a.to < b.to ? -1 : 1) : a.from < b.from ? -1 : 1));
   }
 
+  function links(structure, ownerOf) {
+    const imports = edges(structure.dependencies, ownerOf).map((link) => ({ ...link, kind: 'import' }));
+    const implementations = edges(structure.implementations || [], ownerOf).map((link) => ({ ...link, kind: 'implements' }));
+    return [...imports, ...implementations];
+  }
+
   function initialExpanded(tree, limit) {
     const expanded = new Set();
     for (;;) {
@@ -85,5 +91,6 @@
   exports.buildTree = buildTree;
   exports.visible = visible;
   exports.edges = edges;
+  exports.links = links;
   exports.initialExpanded = initialExpanded;
 })(typeof module !== 'undefined' ? module.exports : (window.daemokView = {}));

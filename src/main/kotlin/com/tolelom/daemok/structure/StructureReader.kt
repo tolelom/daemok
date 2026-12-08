@@ -1,22 +1,30 @@
 package com.tolelom.daemok.structure
 
 import com.goide.psi.GoFile
+import com.goide.psi.GoInterfaceType
+import com.goide.psi.GoTypeSpec
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiManager
+import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.search.searches.DefinitionsScopedSearch
 
 object StructureReader {
     fun read(project: Project): Structure {
         val sources = ProjectRootManager.getInstance(project).contentRoots.flatMap { goSources(project, it) }
         val packages = sources.groupBy { it.importPath }.map { (importPath, files) -> toPackage(importPath, files) }
         val known = packages.map { it.importPath }.toSet()
+        val indexing = DumbService.isDumb(project)
         return Structure(
             project = project.name,
             packages = packages.sortedBy { it.importPath },
             dependencies = dependencies(sources, known),
+            implementations = if (indexing) emptyList() else implementations(project, sources),
+            indexing = indexing,
         )
     }
 
@@ -26,6 +34,8 @@ object StructureReader {
         val fileName: String,
         val packageName: String,
         val imports: List<String>,
+        val file: VirtualFile,
+        val interfaces: List<GoTypeSpec>,
     )
 
     private fun goSources(project: Project, root: VirtualFile): List<GoSource> {
@@ -58,7 +68,31 @@ object StructureReader {
             fileName = file.name,
             packageName = goFile.packageName.orEmpty(),
             imports = goFile.imports.mapNotNull { it.path },
+            file = file,
+            interfaces = goFile.types.filter { isNonEmptyInterface(it) },
         )
+    }
+
+    private fun isNonEmptyInterface(spec: GoTypeSpec): Boolean {
+        val type = spec.specType.type as? GoInterfaceType ?: return false
+        return type.methods.isNotEmpty() || type.baseTypesReferences.isNotEmpty()
+    }
+
+    private fun implementations(project: Project, sources: List<GoSource>): List<Implementation> {
+        val packageOf = sources.associate { it.file to it.importPath }
+        val scope = GlobalSearchScope.projectScope(project)
+        return sources.flatMap { source ->
+            source.interfaces.flatMap { contract ->
+                DefinitionsScopedSearch.search(contract, scope).findAll()
+                    .filterIsInstance<GoTypeSpec>()
+                    .filter { it.specType.type !is GoInterfaceType }
+                    .mapNotNull { implementer -> packageOf[implementer.containingFile.virtualFile] }
+                    .map { Implementation(it, source.importPath) }
+            }
+        }
+            .filter { it.from != it.to }
+            .distinct()
+            .sortedWith(compareBy({ it.from }, { it.to }))
     }
 
     private fun toPackage(importPath: String, files: List<GoSource>): GoPackage {
